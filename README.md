@@ -1,19 +1,50 @@
-# Туристическое снаряжение (tourgear-project)
+# TourGear — туристическое снаряжение
 
-## Описание проекта
-Информационная система торговой фирмы, продающей туристическое снаряжение: палатки, рюкзаки, спальные мешки, одежду и обувь, горелки, посуду, навигацию и аксессуары.
+Учебный REST API торговой фирмы: группы товаров, товары, списки цен и продажи. Хранит историю продаж и цены на каждую дату.
 
-Система хранит иерархию групп товаров, товары, ежедневные списки цен, сотрудников (продавцы, кассиры, контролеры), покупателей и историю продаж. Фиксируются выписка товарного чека, оплата в кассе и выдача товара в отделе контроля.
+## Схема БД
+```mermaid
+erDiagram
+  goodsgroups |o--o{ goodsgroups : "включает"
+  goodsgroups ||--o{ goods : "содержит"
+  pricelists ||--o{ pricelistgoods : "содержит"
+  goods ||--o{ pricelistgoods : "указан в"
+  pricelists ||--o{ purchases : "используется в"
+  purchases ||--o{ purchasegoods : "включает"
+  goods ||--o{ purchasegoods : "продается в"
+```
+
+## Установка
+Нужны Git и Docker.
+```
+git clone https://github.com/MrZogich/tourgear-project.git
+cd tourgear-project
+cp .env.example .env
+docker compose up -d --build
+```
+
+## Использование
+- Swagger: http://localhost:6868/api-docs
+- Пример: `GET http://localhost:6868/api/goods/paged?page=1&size=5`
+
+```
+curl -X POST http://localhost:6868/api/goodsgroups -H "Content-Type: application/json" -d '{"name":"Палатки"}'
+```
 
 ## Технологии
-- PostgreSQL 15 (Docker)
-- Node.js 18, Express, Sequelize
-- Docker Compose
+Node.js 18, Express, Sequelize, PostgreSQL 15, Docker Compose, Swagger.
 
-## Запуск
-1. Скопировать `.env.sample` из `tourgear-app` в `tourgear-app/.env` (для локального запуска без Docker) и создать файл `.env` в корне проекта по образцу `.env.example`.
-2. Выполнить в корне проекта: `docker compose up -d`
-3. Открыть в браузере http://localhost:6868. Должно появиться сообщение `{"message":"Welcome to tourgear-app application."}`
+## Вклад
+Создайте fork, отдельную ветку и pull request.
 
-## Автор
-Корниенко Александр И-3-25
+## Документация
+Описание API доступно в Swagger по адресу `/api-docs`.
+
+## Лицензия
+Учебный проект, лицензия не назначена.
+
+## Контакты
+Александр Корниенко, гр. И-3-25, GitHub: [MrZogich](https://github.com/MrZogich).
+
+## Благодарности
+Express, Sequelize, Swagger UI, PostgreSQL.

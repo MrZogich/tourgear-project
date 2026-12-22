@@ -12,9 +12,15 @@ services:
       - $POSTGRESDB_LOCAL_PORT:$POSTGRESDB_DOCKER_PORT
     volumes:
       - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   app:
     depends_on:
-      - postgresdb
+      postgresdb:
+        condition: service_healthy
     build: ./tourgear-app
     restart: unless-stopped
     env_file: ./.env

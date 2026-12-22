@@ -5,7 +5,7 @@ const cors = require("cors");
 const app = express();
 
 var corsOptions = {
-  origin: "http://localhost:8081"
+  origin: "*"
 };
 
 app.use(cors(corsOptions));
@@ -24,6 +24,16 @@ db.sequelize.sync()
   .catch((err) => {
     console.log("Failed to sync db: " + err.message);
   });
+
+// swagger
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsDoc = require("swagger-jsdoc");
+const swaggerDocs = swaggerJsDoc({ definition: require("./app/config/swagger"), apis: [] });
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+// routes
+["goods-group", "goods", "pricelist", "pricelistgoods", "purchase", "purchasegoods"]
+  .forEach((name) => require(`./app/routes/${name}.routes`)(app));
 
 // simple route
 app.get("/", (req, res) => {
